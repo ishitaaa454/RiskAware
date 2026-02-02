@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiskAware - Educational Stock Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-light: #e2e8f0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1400px;
+        }
+
+        .header-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-card h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .disclaimer-banner {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .input-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            padding: 12px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .ticker-input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ticker-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .ticker-badge .remove-btn {
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .ticker-badge .remove-btn:hover {
+            opacity: 1;
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .table tbody tr {
+            transition: background 0.2s;
+        }
+
+        .table tbody tr:hover {
+            background: #f3f4f6;
+        }
+
+        .best-stock {
+            background: #d1fae5 !important;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .metric-card h6 {
+            opacity: 0.9;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .metric-card h3 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .risk-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .risk-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header-card fade-in">
+            <h1><i class="fas fa-chart-line"></i> RiskAware Stock Analysis</h1>
+            <p class="text-muted mb-0">Educational Quantitative Analysis Tool</p>
+            
+            <div class="disclaimer-banner mt-3">
+                <strong><i class="fas fa-exclamation-triangle"></i> Important Disclaimer:</strong>
+                This analysis is for educational purposes only and is not financial advice or a recommendation to buy or sell any security. 
+                Past performance is not indicative of future results. For real investment decisions, consult a licensed financial advisor.
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="input-card fade-in">
+            <h3 class="mb-4"><i class="fas fa-cog"></i> Analysis Parameters</h3>
+            
+            <form id="analysisForm">
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Stock Tickers</label>
+                        <div class="ticker-input-group mb-2">
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="tickerInput" 
+                                   placeholder="Enter ticker (e.g., AAPL, MSFT)"
+                                   style="flex: 1; min-width: 200px;">
+                            <button type="button" class="btn btn-outline-primary" id="addTickerBtn">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                        <div id="tickerBadges" class="mb-2"></div>
+                        <small class="text-muted">Enter stock ticker symbols (e.g., AAPL, MSFT, GOOGL)</small>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Forecast Horizon</label>
+                        <select class="form-select" id="horizonDays" required>
+                            <option value="5">5 days</option>
+                            <option value="30" selected>30 days</option>
+                            <option value="60">60 days</option>
+                            <option value="90">90 days</option>
+                            <option value="180">180 days</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Risk Tolerance</label>
+                        <select class="form-select" id="riskTolerance" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Start Date</label>
+                        <input type="date" class="form-control" id="startDate" value="2015-01-01" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="analyzeBtn">
+                    <i class="fas fa-chart-bar"></i> Analyze Stocks
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="text-center" id="loadingSpinner" style="display: none;">
+            <div class="spinner-border text-light" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-white mt-3">Analyzing stocks... This may take a moment.</p>
+        </div>
+
+        <!-- Results -->
+        <div class="results-card fade-in" id="resultsCard">
+            <h3 class="mb-4"><i class="fas fa-chart-pie"></i> Analysis Results</h3>
+            
+            <!-- Data Source Info -->
+            <div class="alert alert-info" id="dataSourceInfo"></div>
+
+            <!-- Best Stock Highlight -->
+            <div class="metric-card" id="bestStockCard" style="display: none;">
+                <h6>Most Attractive Stock (Risk-Adjusted)</h6>
+                <h3 id="bestStockName"></h3>
+                <p class="mb-0 mt-2" id="bestStockDetails"></p>
+            </div>
+
+            <!-- Results Table -->
+            <div class="table-responsive">
+                <table class="table table-hover" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Ticker</th>
+                            <th>Last Price</th>
+                            <th>Expected Price</th>
+                            <th>Price Range (95%)</th>
+                            <th>Expected Return %</th>
+                            <th>Annual Return %</th>
+                            <th>Volatility %</th>
+                            <th>Sharpe-like</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Risk Interpretation -->
+            <div class="info-box" id="riskInterpretation"></div>
+
+            <!-- Limitations -->
+            <div class="alert alert-warning mt-4">
+                <h5><i class="fas fa-exclamation-circle"></i> Key Limitations</h5>
+                <ul class="mb-0">
+                    <li>Uses only historical prices (no fundamentals, news, or macro data)</li>
+                    <li>The lognormal forecast is a very rough statistical model</li>
+                    <li>Short-term price movements are noisy and hard to predict</li>
+                    <li>Transaction costs, taxes, liquidity, and personal situation are ignored</li>
+                </ul>
+            </div>
+
+            <!-- Final Disclaimer -->
+            <div class="alert alert-danger mt-3">
+                <strong><i class="fas fa-shield-alt"></i> Final Reminder:</strong>
+                <span id="finalDisclaimer"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedTickers = [];
+
+        // Add ticker
+        document.getElementById('addTickerBtn').addEventListener('click', addTicker);
+        document.getElementById('tickerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTicker();
+            }
+        });
+
+        function addTicker() {
+            const input = document.getElementById('tickerInput');
+            const ticker = input.value.trim().toUpperCase();
+            
+            if (ticker && !selectedTickers.includes(ticker)) {
+                selectedTickers.push(ticker);
+                updateTickerBadges();
+                input.value = '';
+            }
+        }
+
+        function removeTicker(ticker) {
+            selectedTickers = selectedTickers.filter(t => t !== ticker);
+            updateTickerBadges();
+        }
+
+        function updateTickerBadges() {
+            const container = document.getElementById('tickerBadges');
+            container.innerHTML = selectedTickers.map(ticker => `
+                <span class="ticker-badge">
+                    ${ticker}
+                    <span class="remove-btn" onclick="removeTicker('${ticker}')">
+                        <i class="fas fa-times"></i>
+                    </span>
+                </span>
+            `).join('');
+        }
+
+        // Form submission
+        document.getElementById('analysisForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (selectedTickers.length === 0) {
+                alert('Please add at least one stock ticker.');
+                return;
+            }
+
+            const formData = {
+                tickers: selectedTickers,
+                horizon_days: parseInt(document.getElementById('horizonDays').value),
+                risk_tolerance: document.getElementById('riskTolerance').value,
+                start_date: document.getElementById('startDate').value
+            };
+
+            // Show loading
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsCard').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    alert('Analysis failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        });
+
+        function displayResults(result) {
+            // Data source info
+            const dataSourceInfo = document.getElementById('dataSourceInfo');
+            let infoText = `<strong>Data Source:</strong> ${result.data_source}`;
+            if (result.date_range) {
+                infoText += ` | <strong>Date Range:</strong> ${result.date_range.start} to ${result.date_range.end}`;
+            }
+            if (result.synthetic_used) {
+                infoText += ' | <span class="text-danger"><strong>⚠️ Using synthetic data for demonstration only</strong></span>';
+            }
+            dataSourceInfo.innerHTML = infoText;
+
+            // Best stock
+            if (result.best_stock) {
+                const bestCard = document.getElementById('bestStockCard');
+                document.getElementById('bestStockName').textContent = result.best_stock.Ticker;
+                document.getElementById('bestStockDetails').textContent = 
+                    `Expected return: ${result.best_stock['Expected Return %']}% | ` +
+                    `Sharpe-like: ${result.best_stock['Sharpe-like']} | ` +
+                    `Volatility: ${result.best_stock['Annual Volatility %']}%`;
+                bestCard.style.display = 'block';
+            }
+
+            // Results table
+            const tbody = document.getElementById('resultsTableBody');
+            tbody.innerHTML = result.results.map((row, index) => {
+                const isBest = index === 0;
+                return `
+                    <tr class="${isBest ? 'best-stock' : ''}">
+                        <td><strong>${index + 1}</strong></td>
+                        <td><strong>${row.Ticker}</strong></td>
+                        <td>$${row['Last Price'].toLocaleString()}</td>
+                        <td>$${row['Expected Price'].toLocaleString()}</td>
+                        <td>$${row['Lower 95%'].toLocaleString()} - $${row['Upper 95%'].toLocaleString()}</td>
+                        <td class="${row['Expected Return %'] >= 0 ? 'text-success' : 'text-danger'}">
+                            <strong>${row['Expected Return %'] >= 0 ? '+' : ''}${row['Expected Return %']}%</strong>
+                        </td>
+                        <td>${row['Annual Return %']}%</td>
+                        <td>${row['Annual Volatility %']}%</td>
+                        <td><strong>${row['Sharpe-like'] !== null ? row['Sharpe-like'].toFixed(4) : 'N/A'}</strong></td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Risk interpretation
+            const riskInterp = document.getElementById('riskInterpretation');
+            const riskClass = `risk-${result.risk_tolerance}`;
+            riskInterp.innerHTML = `
+                <h5><span class="risk-badge ${riskClass}">${result.risk_tolerance.toUpperCase()} Risk Tolerance</span></h5>
+                <p class="mb-0">${result.risk_interpretation}</p>
+            `;
+
+            // Final disclaimer
+            document.getElementById('finalDisclaimer').textContent = result.disclaimer;
+
+            // Show results
+            document.getElementById('resultsCard').style.display = 'block';
+            document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
